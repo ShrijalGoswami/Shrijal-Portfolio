@@ -2,16 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
-import emailjs from '@emailjs/browser';
 import resume from '@/data/resume.json';
 import { Reveal, Magnetic } from './motion';
 import { MailIcon, GithubIcon, LinkedinIcon, FileIcon } from './icons';
 
 const links = resume._EDIT_ME_FIRST;
-
-const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
 const RATE_KEY = 'shrijal_contact_submit_time';
 const RATE_MS = 60_000;
@@ -30,11 +25,6 @@ type Status =
   | { state: 'sending' }
   | { state: 'sent'; note?: string }
   | { state: 'error'; note: string };
-
-function isConfigured() {
-  const vals = [SERVICE_ID, TEMPLATE_ID, PUBLIC_KEY];
-  return vals.every((v) => v && !v.includes('placeholder') && !v.includes('your_emailjs'));
-}
 
 function validEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -96,7 +86,7 @@ export default function Contact() {
       return;
     }
 
-    // Light client-side throttle.
+    // Light client-side throttle (the API route enforces its own limit too).
     const last = Number(localStorage.getItem(RATE_KEY) || 0);
     const now = Date.now();
     if (last && now - last < RATE_MS) {
@@ -107,32 +97,36 @@ export default function Contact() {
 
     setStatus({ state: 'sending' });
 
-    const params = { from_name: name, from_email: email, message, time: new Date().toLocaleString() };
-
-    // No credentials configured → graceful sandbox so the form never looks broken.
-    if (!isConfigured()) {
-      setTimeout(() => {
-        localStorage.setItem(RATE_KEY, Date.now().toString());
-        setForm({ name: '', email: '', message: '' });
-        setStatus({
-          state: 'sent',
-          note: 'Preview mode — set NEXT_PUBLIC_EMAILJS_* in .env to deliver real email.',
-        });
-      }, 900);
-      return;
-    }
-
     try {
-      await emailjs.send(SERVICE_ID!, TEMPLATE_ID!, params, PUBLIC_KEY!);
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, message, company: honeypot }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        preview?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Couldn’t send right now.');
+
       localStorage.setItem(RATE_KEY, Date.now().toString());
       setForm({ name: '', email: '', message: '' });
-      setStatus({ state: 'sent' });
+      setStatus(
+        data.preview
+          ? { state: 'sent', note: 'Preview mode: set RESEND_API_KEY to deliver real email.' }
+          : { state: 'sent' },
+      );
     } catch (err) {
+      // A TypeError here is fetch's network failure; anything else carries the
+      // route's own human-readable message.
       const text =
-        (err as { text?: string })?.text || (err as Error)?.message || 'Something went wrong.';
+        err instanceof Error && err.message && err.name !== 'TypeError'
+          ? err.message
+          : 'Couldn’t send right now.';
       setStatus({
         state: 'error',
-        note: `Couldn’t send (${text}). You can email me directly instead.`,
+        note: `${text} You can email me directly at ${links.EMAIL}.`,
       });
     }
   };

@@ -9,7 +9,6 @@
     "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
     "@react-three/fiber": "^9.6.1",
     "framer-motion": "^12.40.0",
     "gsap": "^3.15.0",
@@ -17,6 +16,7 @@
     "next": "^16.2.9",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
+    "resend": "^6.37.0",
     "three": "^0.171.0"
   },
   "devDependencies": {
