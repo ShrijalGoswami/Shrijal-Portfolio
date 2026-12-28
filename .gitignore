@@ -38,3 +38,7 @@ next-env.d.ts
 
 # Local browser-test snapshots
 .playwright-mcp/
+.vercel
+.env*
+!.env.example
+/.amplify/
