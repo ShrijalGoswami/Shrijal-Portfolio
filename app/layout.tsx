@@ -20,7 +20,7 @@ const jbMono = JetBrains_Mono({
   variable: '--font-jbmono',
 });
 
-const SITE_URL = 'https://shrijal-goswami.vercel.app';
+const SITE_URL = 'https://shrijal-portfolio.amplify.app';
 const SHARE_TITLE = 'Shrijal Goswami — AI/ML Engineer';
 const SHARE_DESCRIPTION =
   'Hybrid retrieval (RAG), stacked ensembles, explainable AI — built to ship, not just to demo.';
