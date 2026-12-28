@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import resume from '@/data/resume.json';
 import { EASE, Magnetic, Pressable } from './motion';
 import { GithubIcon, LinkedinIcon, FileIcon, MailIcon } from './icons';
+import { MAILTO, openEmail } from './email-link';
 
 const links = resume._EDIT_ME_FIRST;
 
@@ -45,7 +46,7 @@ function Rise({ children, delay, className }: { children: React.ReactNode; delay
 const ELSEWHERE = [
   { Icon: GithubIcon, label: 'GitHub', href: links.GITHUB_URL, external: true },
   { Icon: LinkedinIcon, label: 'LinkedIn', href: links.LINKEDIN_URL, external: true },
-  { Icon: MailIcon, label: 'Email', href: `mailto:${links.EMAIL}`, external: false },
+  { Icon: MailIcon, label: 'Email', href: MAILTO, external: false, onClick: openEmail },
   { Icon: FileIcon, label: 'Résumé', href: links.RESUME_PDF_URL, external: true },
 ];
 
@@ -107,10 +108,11 @@ export default function Hero() {
           </Rise>
 
           <Rise delay={0.72} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
-            {ELSEWHERE.map(({ Icon, label, href, external }) => (
+            {ELSEWHERE.map(({ Icon, label, href, external, onClick }) => (
               <a
                 key={label}
                 href={href}
+                onClick={onClick}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 className="inline-flex items-center gap-1.5 text-ink/60 transition-colors hover:text-rust"
               >

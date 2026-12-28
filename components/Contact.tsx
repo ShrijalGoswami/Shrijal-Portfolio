@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-mot
 import resume from '@/data/resume.json';
 import { Reveal, Magnetic } from './motion';
 import { MailIcon, GithubIcon, LinkedinIcon, FileIcon } from './icons';
+import { MAILTO, openEmail } from './email-link';
 
 const links = resume._EDIT_ME_FIRST;
 
@@ -32,7 +33,7 @@ function validEmail(email: string) {
 
 // Direct channels — every contact path preserved: email, LinkedIn, GitHub, résumé.
 const CHANNELS = [
-  { Icon: MailIcon, label: 'Email', href: `mailto:${links.EMAIL}`, external: false },
+  { Icon: MailIcon, label: 'Email', href: MAILTO, external: false, onClick: openEmail },
   { Icon: LinkedinIcon, label: 'LinkedIn', href: links.LINKEDIN_URL, external: true },
   { Icon: GithubIcon, label: 'GitHub', href: links.GITHUB_URL, external: true },
   { Icon: FileIcon, label: 'Résumé', href: links.RESUME_PDF_URL, external: true },
@@ -229,10 +230,11 @@ export default function Contact() {
                       Or reach me directly
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2.5">
-                      {CHANNELS.map(({ Icon, label, href, external }) => (
+                      {CHANNELS.map(({ Icon, label, href, external, onClick }) => (
                         <a
                           key={label}
                           href={href}
+                          onClick={onClick}
                           {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                           className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[13px] font-medium text-paper/90 transition-colors hover:border-white/35 hover:bg-white/20"
                         >
